@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exs: build each Expo native binary once</title>
+<meta name="description" content="exs is an open-source build server for Expo and React Native. It keys every iOS Simulator and Android emulator build by @expo/fingerprint and shares it across git worktrees, AI agents and Macs.">
+<link rel="canonical" href="https://exs.salemkode.com/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131115" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/martian-mono-5.3.0-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="exs">
+<meta property="og:title" content="exs: build each Expo native binary once">
+<meta property="og:description" content="A build server for Expo and React Native simulator and emulator builds. Keyed by @expo/fingerprint, shared across worktrees, AI agents and Macs.">
+<meta property="og:url" content="https://exs.salemkode.com/">
+<meta property="og:image" content="https://exs.salemkode.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="exs. Build each native binary once. Re-run in a worktree that already built: 850 s before, 2 s with exs.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="exs: build each Expo native binary once">
+<meta name="twitter:description" content="A build server for Expo and React Native simulator and emulator builds. Keyed by @expo/fingerprint, shared across worktrees, AI agents and Macs.">
+<meta name="twitter:image" content="https://exs.salemkode.com/og.png">
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="#top" aria-label="exs, back to top">
+      <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14"/><text x="32" y="32" dy="0.35em" text-anchor="middle">ES</text></svg>
+      <span>exs</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav">
+        <li class="nav__sec"><a href="#benchmark">Benchmark</a></li>
+        <li class="nav__sec"><a href="#how">How it works</a></li>
+        <li class="nav__sec"><a href="#agents">Agents</a></li>
+        <li class="nav__sec"><a href="#install">Install</a></li>
+        <li><a href="https://github.com/salemkode/exs">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap">
+    <h1 id="hero-title">Build each native binary once.</h1>
+    <p class="lede">exs is an open-source build server for Expo and React Native. It keys every iOS Simulator and Android emulator build by <a href="https://docs.expo.dev/versions/latest/sdk/fingerprint/"><code>@expo/fingerprint</code></a> and shares it across git worktrees, AI agents and Macs. A re-run that used to take 14&nbsp;minutes returns in 2&nbsp;seconds.</p>
+
+    <div class="cta">
+      <div class="cmd" role="group" aria-label="Install commands">
+        <div class="cmd__row"><code><span class="p" aria-hidden="true">$ </span>npm i -g exs-cli</code><button class="copy" type="button" data-copy="npm i -g exs-cli" hidden>Copy</button></div>
+        <div class="cmd__row"><code><span class="p" aria-hidden="true">$ </span>exs install-agent</code><button class="copy" type="button" data-copy="exs install-agent" hidden>Copy</button></div>
+      </div>
+      <a class="btn" href="https://github.com/salemkode/exs">Source on GitHub <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <figure class="term">
+      <figcaption class="term__bar"><span>~/myapp</span><span>example output</span></figcaption>
+      <div class="term__body">
+        <div class="term__block">
+          <p class="term__note">First time this native config is seen: one build, in the shared workspace.</p>
+<pre><code><span class="p">$ </span><b>exs build ios</b>
+<span class="d">exs:</span> key <span class="k">659f5c72d373fffb6cdf1bd0</span> <span class="d">(fingerprint d6b3e3aa6b92, xcode-27.1)</span>
+<span class="d">exs:</span> built <span class="k">659f5c72d373fffb6cdf1bd0</span> in 196.8s
+<span class="d">~/.exs/store/659f5c72d373fffb6cdf1bd0/</span>MyApp.app</code></pre>
+        </div>
+        <div class="term__block">
+          <p class="term__note">Another worktree with the same fingerprint gets the stored build. No Xcode run.</p>
+<pre><code><span class="p">$ </span><b>cd ../myapp-feature-branch &amp;&amp; exs build ios</b>
+<span class="d">exs:</span> <span class="hit">reused</span> <span class="k">659f5c72d373fffb6cdf1bd0</span> in <span class="hit">0.5s</span> <span class="d">(built 16s ago by build-mac-1)</span>
+<span class="d">~/.exs/store/659f5c72d373fffb6cdf1bd0/</span>MyApp.app</code></pre>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="benchmark" aria-labelledby="benchmark-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="benchmark-title"><a class="anchor" href="#benchmark" aria-hidden="true" tabindex="-1">#</a>Benchmark</h2>
+      <p>Measured on a production Expo SDK 58 app (bun monorepo, React Native 0.86) against the script agents ran before: <code>expo prebuild --clean</code>, then <code>expo run:ios</code>.</p>
+    </div>
+
+    <figure class="chart" role="img" aria-label="Bar chart of the first four rows of the time table below. Before: 850, 384 to 779, 850 and 877 seconds. exs: 2, 2, 2.2 and 84 to 90 seconds.">
+      <div class="chart__legend" aria-hidden="true">
+        <span><i class="sw sw--before"></i>Before</span>
+        <span><i class="sw sw--exs"></i>exs</span>
+        <span><i class="sw sw--range"></i>range across runs</span>
+        <span class="chart__scale">Linear scale, drawn to size</span>
+      </div>
+      <div class="chart__grid" aria-hidden="true">
+        <div class="chart__axis"><span class="t0">0</span><span class="t5">5 min</span><span class="t10">10 min</span><span class="t15">15 min</span></div>
+
+        <div class="row">
+          <p class="row__label">Re-run in a worktree that already built</p>
+          <div class="bar"><span class="fill fill--before w-850"></span></div><p class="val">850 s</p>
+          <div class="bar"><span class="fill fill--exs w-2"></span></div><p class="val val--exs">2 s</p>
+        </div>
+        <div class="row">
+          <p class="row__label">Another worktree on the same commit</p>
+          <div class="bar"><span class="fill fill--before w-384"></span><span class="fill fill--range l-384 w-384-779"></span></div><p class="val">384–779 s</p>
+          <div class="bar"><span class="fill fill--exs w-2"></span></div><p class="val val--exs">2 s</p>
+        </div>
+        <div class="row">
+          <p class="row__label">JS-only edit, agent re-runs the script</p>
+          <div class="bar"><span class="fill fill--before w-850"></span></div><p class="val">850 s</p>
+          <div class="bar"><span class="fill fill--exs w-2-2"></span></div><p class="val val--exs">2.2 s</p>
+        </div>
+        <div class="row">
+          <p class="row__label">Native change (an Info.plist key)</p>
+          <div class="bar"><span class="fill fill--before w-877"></span></div><p class="val">877 s</p>
+          <div class="bar"><span class="fill fill--exs w-84"></span><span class="fill fill--range fill--range-exs l-84 w-84-90"></span></div><p class="val val--exs">84–90 s</p>
+        </div>
+      </div>
+      <p class="chart__foot">The exs bars for a stored build are 2 pixels wide because 2 seconds is 0.2% of the scale. The table below is the full data.</p>
+    </figure>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="t-time-cap">
+      <table role="table" class="data data--stack">
+        <caption id="t-time-cap"><span class="cap__title">Build time</span> iOS Simulator debug build, Apple-silicon Mac, Xcode 27.1. “Before” is <code>expo prebuild --clean</code> + <code>expo run:ios</code>, what a typical <code>ios</code> script runs.</caption>
+        <thead role="rowgroup">
+          <tr role="row"><th role="columnheader" scope="col">Situation</th><th role="columnheader" scope="col" class="num">Before</th><th role="columnheader" scope="col" class="num">exs</th></tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Re-run in a worktree that already built</th><td role="cell" data-label="Before" class="num">850 s</td><td role="cell" data-label="exs" class="num win">2 s</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Another worktree on the same commit</th><td role="cell" data-label="Before" class="num">384–779 s <span class="sub">(cold build)</span></td><td role="cell" data-label="exs" class="num win">2 s</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">JS-only edit (agent re-runs the script)</th><td role="cell" data-label="Before" class="num">850 s</td><td role="cell" data-label="exs" class="num win">2.2 s</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Native change (an Info.plist key)</th><td role="cell" data-label="Before" class="num">877 s</td><td role="cell" data-label="exs" class="num win">84–90 s</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">First build of a new native config</th><td role="cell" data-label="Before" class="num">779 s</td><td role="cell" data-label="exs" class="num">719 s</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Two agents ask for the same new build at once</th><td role="cell" data-label="Before" class="num">two builds</td><td role="cell" data-label="exs" class="num">one build, shared</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Android, first build</th><td role="cell" data-label="Before" class="num"><span aria-hidden="true">—</span><span class="vh">not measured</span></td><td role="cell" data-label="exs" class="num">802 s, then a hit</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <p><strong>A first build is not faster.</strong> 719 s against 779 s is within the noise of a busy machine. exs wins by not doing that build again: not in the same worktree, not in another one, not for another agent.</p>
+      <p><strong>The Mac was not idle.</strong> Other agents’ simulators ran during the whole measurement, and the 1-minute load average ranged from 15 to 970. Each cold pair was run back to back to share the same load. On a quieter machine the cold “before” build took 384 s.</p>
+    </div>
+
+    <h3 class="sub-h" id="disk">Disk</h3>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="t-disk-cap">
+      <table role="table" class="data data--stack data--disk">
+        <caption id="t-disk-cap"><span class="cap__title">Disk</span> Same app, same Mac.</caption>
+        <thead role="rowgroup">
+          <tr role="row"><th role="columnheader" scope="col"><span class="vh">Where</span></th><th role="columnheader" scope="col">Before</th><th role="columnheader" scope="col">exs</th></tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Each worktree that builds iOS</th><td role="cell" data-label="Before">+6.2 GB <span class="sub">(4.7 GB DerivedData, 1.2 GB Pods)</span></td><td role="cell" data-label="exs" class="win">0</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Each worktree that builds Android</th><td role="cell" data-label="Before">≈ +2 GB</td><td role="cell" data-label="exs" class="win">0</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Shared, once per app</th><td role="cell" data-label="Before"><span aria-hidden="true">—</span><span class="vh">none</span></td><td role="cell" data-label="exs">≈ 9 GB iOS + ≈ 5 GB Android workspace, ≈ 0.2 GB per stored build</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Build output found across 29 checkouts of one app</th><td role="cell" data-label="Before">73.6 GB</td><td role="cell" data-label="exs">reclaimable with <code>exs prune --delete</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="aside">Budgets cap exs at 60 GB in total: 40 GB of workspaces and 20 GB of stored builds, evicted least recently used first.</p>
+  </div>
+</section>
+
+<section class="sec" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="how-title"><a class="anchor" href="#how" aria-hidden="true" tabindex="-1">#</a>How a build runs</h2>
+      <p>Every <code>exs build</code> takes the same five steps. Only the third one costs minutes, and it runs once per key.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>Fingerprint in your worktree</h3>
+        <p><code>@expo/fingerprint</code> hashes what affects the native binary. exs adds platform, variant and toolchain (Xcode or JDK version) to make the key.</p>
+      </li>
+      <li>
+        <h3>Hit, join or queue</h3>
+        <ul class="branches">
+          <li><b>Stored</b> returns the artifact path at once.</li>
+          <li><b>Building</b> joins that build and waits.</li>
+          <li><b>New</b> queues one job.</li>
+        </ul>
+      </li>
+      <li class="steps__slow">
+        <h3>Build in one warm workspace</h3>
+        <p>The worker mirrors your source into one shared workspace per app. Pods, DerivedData and Gradle caches stay warm. <code>expo prebuild</code> runs clean every time, so nothing stale leaks into the binary.</p>
+      </li>
+      <li>
+        <h3>Check the fingerprint again</h3>
+        <p>The worker re-fingerprints the synced source and refuses to publish if it does not match the key.</p>
+      </li>
+      <li>
+        <h3>Store it once</h3>
+        <p>The <code>.app</code> or <code>.apk</code> lands in the store under its key, and every waiting client gets that copy.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="agents" aria-labelledby="agents-title">
+  <div class="wrap split">
+    <div>
+      <div class="sec__head">
+        <h2 id="agents-title"><a class="anchor" href="#agents" aria-hidden="true" tabindex="-1">#</a>Built for parallel AI agents</h2>
+        <p>Ten agents in ten worktrees should not run ten Xcode builds of the same native config. <code>exs setup</code> connects Claude Code and Codex the same way <a href="https://callstackincubator.github.io/simlock/">simlock</a> does.</p>
+      </div>
+      <dl class="parts">
+        <div><dt>MCP server</dt><dd>Tools <code>build</code>, <code>wait</code>, <code>status</code> and <code>logs</code>. A long build returns a job id, and <code>wait</code> picks it up.</dd></div>
+        <div><dt>Skill and rules</dt><dd>An <code>exs</code> skill and a managed rules block, so every session knows to ask exs for the binary.</dd></div>
+        <div><dt>Guard</dt><dd>A PreToolUse hook that stops <code>expo run:ios</code>, <code>pod install</code>, <code>xcodebuild</code> and <code>gradlew assemble*</code> in a worktree and tells the agent to use exs. Commands outside Expo apps are untouched.</dd></div>
+      </dl>
+    </div>
+    <div class="split__side">
+      <blockquote class="evidence">
+        <p>Told to run <code>bun run ios:dev</code>, fresh Claude Code and Codex sessions both used exs instead and got the stored build in 2&nbsp;s.</p>
+      </blockquote>
+<pre class="code"><code><span class="c"># connect Claude Code and Codex</span>
+<span class="p">$ </span>exs setup
+<span class="p">$ </span>exs setup --dry-run   <span class="c"># show what would change</span>
+<span class="p">$ </span>exs setup --uninstall
+
+<span class="c"># in an agent's session, on its own simulator</span>
+<span class="p">$ </span>exs install ios --port 8081</code></pre>
+      <p class="aside"><code>exs install ios --port 8081</code> builds or reuses the binary, installs it on the agent’s simulator and opens it on that agent’s Metro. With <a href="https://callstackincubator.github.io/simlock/">simlock</a> installed it uses the agent’s lease, so parallel agents never share a device; without it, the booted simulator or the one you name with <code>--device</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="macs" aria-labelledby="macs-title">
+  <div class="wrap split">
+    <div class="sec__head">
+      <h2 id="macs-title"><a class="anchor" href="#macs" aria-hidden="true" tabindex="-1">#</a>More Macs</h2>
+      <p>One coordinator and any number of workers, on a private network such as Tailscale.</p>
+    </div>
+    <ul class="facts">
+      <li>Jobs go to a worker with a matching toolchain, preferring one that already has a warm workspace for the app. A job is never sent to a mismatched Xcode or JDK.</li>
+      <li>A client on another Mac uploads only its git-visible files, and downloads each artifact once.</li>
+      <li><code>exs status</code> on any Mac shows every worker, its toolchain, free disk and warm workspaces.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="compare" aria-labelledby="compare-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="compare-title"><a class="anchor" href="#compare" aria-hidden="true" tabindex="-1">#</a>Compared with other approaches</h2>
+    </div>
+<!-- comparison:begin -->
+<!-- Sourced from docs/research/2026-11-29-landscape.md (2026-11-29). Update both together. -->
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="t-cmp-cap">
+      <table class="data data--cmp">
+        <caption id="t-cmp-cap"><span class="cap__title">How exs compares</span> From each tool’s public documentation and source, November 2026.</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="vh">Tool</span></th>
+            <th scope="col">Reuses the whole binary</th>
+            <th scope="col">Works without an account or cloud</th>
+            <th scope="col">Joins an identical build already running</th>
+            <th scope="col">A miss rebuilds in one warm shared workspace</th>
+            <th scope="col">No ios/, Pods or DerivedData in worktrees</th>
+            <th scope="col">Several machines</th>
+            <th scope="col">Agent integration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">exs</th><td>Yes</td><td>Yes</td><td>Yes, across Macs</td><td>Yes</td><td>Yes</td><td>Yes</td><td>MCP, skill, build-command guard</td></tr>
+          <tr><th scope="row"><a href="https://github.com/appandflow/stim">Stim</a></th><td>Yes</td><td>Yes</td><td>On one machine<sup>1</sup></td><td>Partly<sup>2</sup></td><td>No</td><td>Yes</td><td>Skill, worktrees, devices, desktop app</td></tr>
+          <tr><th scope="row"><a href="https://docs.expo.dev/guides/cache-builds-remotely/">EAS build cache</a> <span class="sub"><code>buildCacheProvider: "eas"</code></span></th><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td><td>Yes</td><td>Expo MCP (cloud builds)</td></tr>
+          <tr><th scope="row"><a href="https://github.com/WookieFPV/expo-build-disk-cache">expo-build-disk-cache</a></th><td>Yes</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>With a backend</td><td>No</td></tr>
+          <tr><th scope="row"><a href="https://www.rockjs.dev/docs/remote-cache/introduction">Rock remote cache</a></th><td>Yes</td><td>Local hits only<sup>3</sup></td><td>No</td><td>No</td><td>No</td><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">Plain <code>expo run</code></th><td>No</td><td>Yes</td><td>No</td><td>Within one worktree</td><td>No</td><td>No</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="aside"><sup>1</sup> Same-key build locks on one machine. <sup>2</sup> Shares Xcode and Gradle compiler caches; build areas are per checkout. <sup>3</sup> Sharing needs GitHub Actions artifacts, S3 or R2. If you want one tool for worktrees, devices and builds, look at Stim; exs does only the build, and does it once. Already building in EAS for CI? Its cache and Repack may suit you better. <a href="https://github.com/salemkode/exs/blob/main/docs/research/2026-11-29-landscape.md">Sources and method</a>.</p>
+<!-- comparison:end -->
+  </div>
+</section>
+
+<section class="sec" id="limits" aria-labelledby="limits-title">
+  <div class="wrap split">
+    <div class="sec__head">
+      <h2 id="limits-title"><a class="anchor" href="#limits" aria-hidden="true" tabindex="-1">#</a>Limits</h2>
+      <p>exs is at v0.1. What it does not do yet:</p>
+    </div>
+    <ul class="facts facts--limits">
+      <li>Simulator and emulator builds only. For a signed device or App Store build, prefix your usual command with <code>EXS_DIRECT=1</code>.</li>
+      <li>Artifacts are arm64 only: Apple-silicon simulators and arm64 emulators.</li>
+      <li>Workers run on macOS.</li>
+      <li>The fingerprint is computed in your worktree, so its <code>node_modules</code> must match the lockfile. If it does not, the worker reports it instead of building the wrong binary.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="install" aria-labelledby="install-title">
+  <div class="wrap split">
+    <div>
+      <div class="sec__head">
+        <h2 id="install-title"><a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a>Quick start</h2>
+        <p>Requires macOS with Xcode for iOS, or a JDK for Android.</p>
+      </div>
+      <figure class="code-card">
+        <figcaption class="code-card__bar"><span>quick start</span><button class="copy copy--block" type="button" data-copy="npm i -g exs-cli&#10;exs doctor&#10;exs install-agent&#10;cd your-app &amp;&amp; exs build ios&#10;exs setup" hidden>Copy all</button></figcaption>
+<pre class="code"><code><span class="p">$ </span>npm i -g exs-cli
+<span class="p">$ </span>exs doctor
+<span class="p">$ </span>exs install-agent   <span class="c"># starts at login</span>
+<span class="p">$ </span>cd your-app &amp;&amp; exs build ios
+<span class="p">$ </span>exs setup           <span class="c"># for agents</span></code></pre>
+      </figure>
+    </div>
+    <div class="faq">
+      <h2 class="faq__title" id="faq">Questions</h2>
+      <details>
+        <summary>Is my code uploaded anywhere?</summary>
+        <p>No. On one Mac the worker reads your worktree directly. If you add Macs, a client uploads its git-visible files to your own workers on your private network. There is no exs service.</p>
+      </details>
+      <details>
+        <summary>Does it replace EAS?</summary>
+        <p>No. exs is for the local loop of simulator and emulator builds. Signed device builds, store builds and submissions stay with EAS or your usual tooling.</p>
+      </details>
+      <details>
+        <summary>What does the fingerprint include?</summary>
+        <p>Whatever <code>@expo/fingerprint</code> hashes: native dependencies, config plugins and the native fields of your app config, among other native inputs. JS is not included, so a JS-only edit reuses the stored build. exs adds platform, variant and toolchain to the key. Release keys also hash the source and env, because the bundle is embedded.</p>
+      </details>
+      <details>
+        <summary>How do I free disk?</summary>
+        <p><code>exs prune</code> lists the per-worktree <code>ios/build</code>, <code>Pods</code> and <code>android/build</code> folders exs makes redundant, and <code>exs prune --delete</code> removes them. exs’s own store and workspaces stay under their budgets on their own.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p>MIT license · <a href="https://github.com/salemkode/exs">github.com/salemkode/exs</a></p>
+    <p>exs is not affiliated with or endorsed by Expo.</p>
+  </div>
+</footer>
+
+<div class="vh" aria-live="polite" id="copy-status"></div>
+</body>
+</html>

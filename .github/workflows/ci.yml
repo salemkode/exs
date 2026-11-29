@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.13.0', '24.x', '26.x']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Run tests in an isolated home
+        run: |
+          test_home=$(mktemp -d)
+          HOME="$test_home" EXS_HOME="$test_home/data" npm test
+      - run: npm run build
+      - run: npm pack --dry-run

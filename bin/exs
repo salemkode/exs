@@ -1,0 +1,25 @@
+#!/bin/sh
+# Resolve symlinks (npm install -g / npm link) to find the package root.
+SELF="$0"
+while [ -L "$SELF" ]; do
+  LINK=$(readlink "$SELF")
+  case "$LINK" in /*) SELF="$LINK" ;; *) SELF="$(dirname "$SELF")/$LINK" ;; esac
+done
+ROOT=$(cd "$(dirname "$SELF")/.." && pwd) || exit 1
+ENTRY="$ROOT/dist"
+EXT=js
+SOURCE_FLAG=
+# A git checkout runs its source (a leftover dist/ would be stale); an installed package runs dist/.
+if [ -e "$ROOT/.git" ] || [ ! -f "$ENTRY/cli.$EXT" ]; then
+  ENTRY="$ROOT/src"
+  EXT=ts
+  SOURCE_FLAG=--experimental-strip-types
+fi
+if [ "$1" = hook ]; then
+  # PreToolUse runs on every shell command: skip Node unless the payload mentions a native build tool.
+  INPUT=$(cat)
+  case "$INPUT" in *expo*|*xcodebuild*|*pod*|*gradlew*|*ios*|*android*) ;; *) exit 0 ;; esac
+  printf '%s' "$INPUT" | node --disable-warning=ExperimentalWarning ${SOURCE_FLAG:+"$SOURCE_FLAG"} "$ENTRY/hook-main.$EXT"
+  exit 0
+fi
+exec node --disable-warning=ExperimentalWarning ${SOURCE_FLAG:+"$SOURCE_FLAG"} "$ENTRY/cli.$EXT" "$@"

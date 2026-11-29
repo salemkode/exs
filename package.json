@@ -1,0 +1,29 @@
+{
+  "name": "exs-cli",
+  "version": "0.1.0",
+  "description": "Fingerprint-keyed native builds for Expo and React Native on macOS. Not affiliated with Expo.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["expo", "react-native", "build-cache", "ios", "android", "mcp"],
+  "repository": { "type": "git", "url": "git+https://github.com/salemkode/exs.git" },
+  "bugs": { "url": "https://github.com/salemkode/exs/issues" },
+  "homepage": "https://exs.salemkode.com",
+  "files": ["dist", "bin", "README.md", "LICENSE", "assets/icon.svg"],
+  "bin": { "exs": "bin/exs" },
+  "os": ["darwin"],
+  "engines": { "node": "^22.13.0 || >=24.0.0" },
+  "scripts": {
+    "test": "node --experimental-strip-types --test --test-concurrency=1 --test-timeout=30000 'test/**/*.test.ts'",
+    "typecheck": "tsc --noEmit",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@expo/fingerprint": "^0.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,18 @@
+name: Feature request
+description: Propose an improvement to exs
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your current workflow and where it falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would improve the workflow?
+      description: Describe the expected behavior and any alternatives you considered.
+    validations:
+      required: true
